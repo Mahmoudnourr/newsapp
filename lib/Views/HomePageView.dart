@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:newsapp/Models/CardModel.dart';
 import 'package:newsapp/Models/NewsCard.dart';
+import 'package:newsapp/Models/NewsCardBuilder.dart';
 import 'package:newsapp/Services/news_service.dart';
 import 'package:newsapp/Widgets/CardWidget.dart';
 import 'package:newsapp/Widgets/NewsCardWidget.dart';
@@ -14,24 +15,27 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  String selectedCategory = "general"; // Fixed: renamed from category to selectedCategory
+  
   List<Cardmodel> categoryList = [
+    Cardmodel(title: "General", image: "assets/images/gen.jpg"),
     Cardmodel(title: "Business", image: "assets/images/bus.jpg"),
     Cardmodel(title: "Entertainment", image: "assets/images/ent.jpg"),
-    Cardmodel(title: "General", image: "assets/images/gen.jpg"),
     Cardmodel(title: "Health", image: "assets/images/hel.jpg"),
     Cardmodel(title: "Science", image: "assets/images/sci.webp"),
     Cardmodel(title: "Sports", image: "assets/images/spo.avif"),
     Cardmodel(title: "Technology", image: "assets/images/tec.jpg"),
   ];
-  List<NewsCard> newsList = [];
+
   @override
-  void initState()  {
+  void initState() {
     super.initState();
-      fetchNews();
   }
-  Future<void> fetchNews() async {
-    newsList=await NewsService(Dio()).getgeneralnews();
-    setState(() {});
+
+  void onCategorySelected(String newCategory) {
+    setState(() {
+      selectedCategory = newCategory; // Fixed: use different parameter name
+    });
   }
 
   @override
@@ -49,12 +53,8 @@ class _HomePageState extends State<HomePage> {
           // News Header Section
           SliverToBoxAdapter(child: _buildNewsHeader()),
 
-          // News List Section
-          SliverList(
-            delegate: SliverChildBuilderDelegate((context, index) {
-              return NewsCardWidget(newsCard: newsList[index]);
-            }, childCount: newsList.length),
-          ),
+          // News List Section - Fixed: pass selectedCategory
+          NewsCardBuilder(category: selectedCategory),
         ],
       ),
     );
@@ -116,6 +116,9 @@ class _HomePageState extends State<HomePage> {
                 return CardWidget(
                   title: categoryList[index].title,
                   image: categoryList[index].image,
+                  isSelected: selectedCategory.toLowerCase() == 
+                             categoryList[index].title.toLowerCase(),
+                  onTap: () => onCategorySelected(categoryList[index].title),
                 );
               },
             ),
@@ -132,7 +135,7 @@ class _HomePageState extends State<HomePage> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            "Latest News",
+            "$selectedCategory News", // Show current category
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w700,
